@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bounded — Language Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0e0f11;
+    --bg2:       #13151a;
+    --bg3:       #1a1d24;
+    --border:    #272b35;
+    --accent:    #e8c468;
+    --accent2:   #7eb8f7;
+    --accent3:   #a8e6b0;
+    --danger:    #f28b7d;
+    --text:      #d4d8e2;
+    --text-dim:  #7a8099;
+    --text-head: #f0f2f8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  nav {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 32px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .nav-logo {
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .nav-logo .wordmark {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .nav-logo .tagline {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .nav-section {
+    padding: 0 16px;
+    margin-bottom: 8px;
+  }
+
+  .nav-section-title {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 8px 8px 4px;
+    margin-top: 16px;
+  }
+
+  nav a {
+    display: block;
+    padding: 6px 8px;
+    border-radius: 5px;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 13.5px;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  nav a:hover { background: var(--bg3); color: var(--text); }
+  nav a.active { background: var(--bg3); color: var(--accent); }
+
+  /* ── Main content ── */
+  main {
+    padding: 60px 72px 100px;
+    max-width: 900px;
+  }
+
+  /* ── Typography ── */
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--text-head);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--text-dim);
+    max-width: 600px;
+    margin-bottom: 48px;
+    line-height: 1.7;
+  }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text-head);
+    margin-top: 72px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 24px;
+  }
+
+  h3 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--accent2);
+    margin-top: 36px;
+    margin-bottom: 12px;
+    scroll-margin-top: 24px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: -0.2px;
+  }
+
+  h4 {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-head);
+    margin-top: 24px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  p { margin-bottom: 14px; color: var(--text); }
+  p:last-child { margin-bottom: 0; }
+
+  strong { color: var(--text-head); font-weight: 500; }
+
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Code ── */
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    background: var(--bg3);
+    color: var(--accent2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  pre {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    overflow-x: auto;
+    margin: 16px 0 24px;
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .lang-tag {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Syntax highlighting */
+  .kw   { color: #c792ea; }
+  .ty   { color: var(--accent2); }
+  .str  { color: var(--accent3); }
+  .num  { color: #f78c6c; }
+  .cmt  { color: #546e7a; font-style: italic; }
+  .ctor { color: var(--accent); }
+  .op   { color: #89ddff; }
+
+  /* ── Callout boxes ── */
+  .callout {
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .callout-rule {
+    background: rgba(232, 196, 104, 0.07);
+    border-color: var(--accent);
+  }
+
+  .callout-rule strong { color: var(--accent); }
+
+  .callout-tip {
+    background: rgba(126, 184, 247, 0.07);
+    border-color: var(--accent2);
+  }
+
+  .callout-tip strong { color: var(--accent2); }
+
+  .callout-reject {
+    background: rgba(242, 139, 125, 0.07);
+    border-color: var(--danger);
+  }
+
+  .callout-reject strong { color: var(--danger); }
+
+  /* ── Function signature table ── */
+  .sig-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 28px;
+    font-size: 13.5px;
+  }
+
+  .sig-table th {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 2px solid var(--border);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+
+  .sig-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .sig-table tr:last-child td { border-bottom: none; }
+  .sig-table tr:hover td { background: var(--bg3); }
+
+  .sig-table td:first-child {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent2);
+    white-space: nowrap;
+  }
+
+  .sig-table td:nth-child(2) {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    padding-right: 20px;
+  }
+
+  .sig-table td:nth-child(3) { color: var(--text-dim); font-size: 13px; }
+
+  /* ── Two-column compare ── */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0 24px;
+  }
+
+  .compare-box {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .compare-box .compare-header {
+    padding: 8px 14px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .compare-box.accepted .compare-header { background: rgba(168, 230, 176, 0.12); color: var(--accent3); }
+  .compare-box.rejected .compare-header { background: rgba(242, 139, 125, 0.12); color: var(--danger); }
+
+  .compare-box pre {
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Operator table ── */
+  .op-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin: 16px 0 24px;
+  }
+
+  .op-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .op-item .op-sym {
+    font-family: 'DM Mono', monospace;
+    color: #89ddff;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .op-item .op-desc { color: var(--text-dim); font-size: 12px; margin-top: 2px; }
+
+  /* ── CLI badge ── */
+  .cli-cmd {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent3);
+    margin: 6px 8px 6px 0;
+  }
+
+  .cli-cmd .cli-prefix { color: var(--text-dim); }
+
+  /* ── Section separator ── */
+  .section-intro {
+    color: var(--text-dim);
+    font-size: 14.5px;
+    max-width: 680px;
+    margin-bottom: 28px;
+    line-height: 1.7;
+  }
+
+  /* ── Tag pill ── */
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+
+  .pill-prelude { background: rgba(168,230,176,0.12); color: var(--accent3); border: 1px solid rgba(168,230,176,0.25); }
+  .pill-builtin { background: rgba(126,184,247,0.12); color: var(--accent2); border: 1px solid rgba(126,184,247,0.25); }
+  .pill-type    { background: rgba(232,196,104,0.12); color: var(--accent);  border: 1px solid rgba(232,196,104,0.25); }
+
+  /* ── Divider ── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════ SIDEBAR ══════════════════════════ -->
+<nav>
+  <div class="nav-logo">
+    <div class="wordmark">Bounded</div>
+    <div class="tagline">Language Reference</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Getting Started</div>
+    <a href="#intro">Introduction</a>
+    <a href="#install">Installation</a>
+    <a href="#cli">CLI</a>
+    <a href="#hello">Hello, Bounded</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Language</div>
+    <a href="#types">Types</a>
+    <a href="#variables">Variables &amp; Let</a>
+    <a href="#functions">Functions</a>
+    <a href="#expressions">Expressions</a>
+    <a href="#operators">Operators</a>
+    <a href="#pattern-matching">Pattern Matching</a>
+    <a href="#adt">Algebraic Data Types</a>
+    <a href="#recursion">Structural Recursion</a>
+    <a href="#mutual">Mutual Recursion</a>
+    <a href="#lambdas">Lambdas</a>
+    <a href="#tuples">Tuples &amp; Lists</a>
+    <a href="#comments">Comments</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Standard Library</div>
+    <a href="#builtins">Built-in Functions</a>
+    <a href="#maybe">Maybe</a>
+    <a href="#either">Either</a>
+    <a href="#list-fns">List Functions</a>
+    <a href="#string-fns">String Functions</a>
+    <a href="#math-fns">Math Functions</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Advanced</div>
+    <a href="#higher-order">Higher-Order Functions</a>
+    <a href="#polymorphism">Polymorphism</a>
+    <a href="#fuel">Fuel Pattern</a>
+    <a href="#errors">Errors</a>
+    <a href="#checker">Termination Checker</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════ MAIN ══════════════════════════ -->
+<main>
+
+<!-- ── INTRO ── -->
+<section id="intro">
+  <h1><span>Bounded</span> Language Reference</h1>
+  <p class="hero-sub">
+    A statically-typed functional language where every recursive function must structurally decrease.
+    Designed to teach algebraic data types, pattern matching, and structural induction — the way they work in Coq, Lean, and Agda.
+  </p>
+
+  <div class="callout callout-rule">
+    <strong>The Core Rule</strong> — A recursive call is accepted only if at least one argument is a variable
+    bound directly by a <code>match</code> pattern on the current recursive parameter.
+    Arithmetic descent (<code>n - 1</code>), accumulator tricks, and computed sub-values are all rejected.
+  </div>
+
+  <p>
+    Bounded is written in OCaml and compiled with Dune. Programs use the <code>.bnd</code> extension.
+    The pipeline is: <strong>Lex → Parse → Rename → Type-Infer → Termination-Check → Evaluate</strong>.
+  </p>
+</section>
+
+<!-- ── INSTALL ── -->
+<section id="install">
+  <h2>Installation</h2>
+
+  <h4>macOS</h4>
+  <pre><code>brew install opam
+opam init &amp;&amp; eval $(opam env)
+opam install dune</code></pre>
+
+  <h4>Ubuntu / Debian</h4>
+  <pre><code>sudo apt install ocaml dune</code></pre>
+
+  <h4>Build from source</h4>
+  <pre><code>tar xzf bounded_v0.3.tar.gz
+cd bounded
+dune build
+alias bounded='./_build/default/bin/main.exe'</code></pre>
+</section>
+
+<!-- ── CLI ── -->
+<section id="cli">
+  <h2>CLI</h2>
+
+  <div>
+    <div class="cli-cmd"><span class="cli-prefix">$</span> bounded run &lt;file.bnd&gt;</div>
+    <div class="cli-cmd"><span class="cli-prefix">$</span> bounded check &lt;file.bnd&gt;</div>
+    <div class="cli-cmd"><span class="cli-prefix">$</span> bounded version</div>
+  </div>
+
+  <table class="sig-table" style="margin-top:20px">
+    <thead><tr><th>Flag</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td>--no-prelude</td><td colspan="1" style="color:var(--text-dim)">Skip <code>stdlib/prelude.bnd</code> (needed when you declare your own <code>Maybe</code> / <code>Either</code>)</td></tr>
+      <tr><td>--no-termination</td><td colspan="1" style="color:var(--text-dim)">Disable structural recursion check</td></tr>
+      <tr><td>--no-types</td><td colspan="1" style="color:var(--text-dim)">Disable type checking</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ── HELLO ── -->
+<section id="hello">
+  <h2>Hello, Bounded</h2>
+  <pre><span class="lang-tag">bounded</span><code><span class="cmt">-- Variables and arithmetic</span>
+<span class="kw">let</span> x <span class="op">=</span> 10
+<span class="kw">let</span> y <span class="op">=</span> 3
+<span class="kw">let</span> _ <span class="op">=</span> print (intToString (x <span class="op">+</span> y))   <span class="cmt">-- prints 13</span>
+
+<span class="cmt">-- Strings</span>
+<span class="kw">let</span> _ <span class="op">=</span> print (<span class="str">"Hello, "</span> <span class="op">++</span> <span class="str">"world!"</span>)
+
+<span class="cmt">-- Lists</span>
+<span class="kw">let</span> nums <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>]
+<span class="kw">let</span> _ <span class="op">=</span> print (length nums)   <span class="cmt">-- 5</span>
+
+<span class="cmt">-- Structural recursion over a list</span>
+<span class="kw">fn</span> myLength (xs : [<span class="ty">Int</span>]) : <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">match</span> xs <span class="kw">with</span>
+  | []       <span class="op">=></span> <span class="num">0</span>
+  | _ :: rest <span class="op">=></span> <span class="num">1</span> <span class="op">+</span> myLength rest   <span class="cmt">-- rest comes from the pattern ✓</span></code></pre>
+</section>
+
+<!-- ── TYPES ── -->
+<section id="types">
+  <h2>Types</h2>
+  <p class="section-intro">Bounded uses Hindley-Milner type inference. You can annotate types explicitly or let them be inferred.</p>
+
+  <table class="sig-table">
+    <thead><tr><th>Type</th><th>Meaning</th><th>Example value</th></tr></thead>
+    <tbody>
+      <tr><td>Int</td><td>64-bit integer</td><td><code>42</code>, <code>-7</code></td></tr>
+      <tr><td>Bool</td><td>Boolean</td><td><code>true</code>, <code>false</code></td></tr>
+      <tr><td>String</td><td>UTF-8 string</td><td><code>"hello"</code></td></tr>
+      <tr><td>Unit</td><td>The unit value</td><td><code>()</code></td></tr>
+      <tr><td>[a]</td><td>List of <code>a</code></td><td><code>[1, 2, 3]</code></td></tr>
+      <tr><td>(a, b)</td><td>Pair</td><td><code>(1, "x")</code></td></tr>
+      <tr><td>(a, b, c)</td><td>Triple</td><td><code>(1, 2, 3)</code></td></tr>
+      <tr><td>a -> b</td><td>Function</td><td><code>\x => x + 1</code></td></tr>
+      <tr><td>Maybe a</td><td>Optional value <span class="pill pill-prelude">prelude</span></td><td><code>Just 5</code>, <code>Nothing</code></td></tr>
+      <tr><td>Either a b</td><td>Sum type <span class="pill pill-prelude">prelude</span></td><td><code>Left "err"</code>, <code>Right 42</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>Type variables (lowercase letters) represent polymorphic types. <code>a</code>, <code>b</code>, <code>c</code> are unification variables inferred automatically.</p>
+</section>
+
+<!-- ── VARIABLES ── -->
+<section id="variables">
+  <h2>Variables &amp; Let</h2>
+
+  <h3>Top-level bindings</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">let</span> x <span class="op">=</span> <span class="num">42</span>
+<span class="kw">let</span> name <span class="op">=</span> <span class="str">"Alice"</span>
+<span class="kw">let</span> _ <span class="op">=</span> print name     <span class="cmt">-- _ discards the result</span></code></pre>
+
+  <h3>Let-in expressions</h3>
+  <p>Inside a function body, use <code>let x = e1 in e2</code> to bind a local value:</p>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">fn</span> hypotenuse (a : <span class="ty">Int</span>) (b : <span class="ty">Int</span>) : <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">let</span> a2 <span class="op">=</span> a <span class="op">*</span> a <span class="kw">in</span>
+  <span class="kw">let</span> b2 <span class="op">=</span> b <span class="op">*</span> b <span class="kw">in</span>
+  a2 <span class="op">+</span> b2    <span class="cmt">-- returns a² + b² (integer, no sqrt)</span></code></pre>
+
+  <div class="callout callout-tip">
+    <strong>Tip</strong> — Top-level <code>let</code> does not use <code>in</code>. Only expression-level <code>let</code> (inside function bodies) uses <code>in</code>.
+  </div>
+</section>
+
+<!-- ── FUNCTIONS ── -->
+<section id="functions">
+  <h2>Functions</h2>
+
+  <h3>Basic definition</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="cmt">-- Explicit type annotations (recommended)</span>
+<span class="kw">fn</span> add (x : <span class="ty">Int</span>) (y : <span class="ty">Int</span>) : <span class="ty">Int</span> <span class="op">=</span> x <span class="op">+</span> y
+
+<span class="cmt">-- Inferred types</span>
+<span class="kw">fn</span> double x <span class="op">=</span> x <span class="op">*</span> <span class="num">2</span>
+
+<span class="cmt">-- Multi-parameter, curried automatically</span>
+<span class="kw">fn</span> clamp (lo : <span class="ty">Int</span>) (hi : <span class="ty">Int</span>) (x : <span class="ty">Int</span>) : <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">if</span> x <span class="op">&lt;</span> lo <span class="kw">then</span> lo
+  <span class="kw">else</span> <span class="kw">if</span> x <span class="op">&gt;</span> hi <span class="kw">then</span> hi
+  <span class="kw">else</span> x</code></pre>
+
+  <h3>Calling functions</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">let</span> result <span class="op">=</span> add <span class="num">3</span> <span class="num">4</span>         <span class="cmt">-- 7</span>
+<span class="kw">let</span> clamped <span class="op">=</span> clamp <span class="num">0</span> <span class="num">100</span> <span class="num">150</span>  <span class="cmt">-- 100</span>
+<span class="kw">let</span> addFive <span class="op">=</span> add <span class="num">5</span>            <span class="cmt">-- partial application: Int -> Int</span></code></pre>
+</section>
+
+<!-- ── EXPRESSIONS ── -->
+<section id="expressions">
+  <h2>Expressions</h2>
+
+  <h3>If / then / else</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">fn</span> abs_ (n : <span class="ty">Int</span>) : <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">if</span> n <span class="op">&lt;</span> <span class="num">0</span> <span class="kw">then</span> <span class="num">0</span> <span class="op">-</span> n <span class="kw">else</span> n</code></pre>
+
+  <p><code>if/then/else</code> is an expression, not a statement — both branches must return the same type.</p>
+</section>
+
+<!-- ── OPERATORS ── -->
+<section id="operators">
+  <h2>Operators</h2>
+
+  <div class="op-grid">
+    <div class="op-item"><div class="op-sym">+ - * / %</div><div class="op-desc">Integer arithmetic</div></div>
+    <div class="op-item"><div class="op-sym">mod</div><div class="op-desc">Modulo (also <code>%</code>)</div></div>
+    <div class="op-item"><div class="op-sym">== !=</div><div class="op-desc">Equality / inequality</div></div>
+    <div class="op-item"><div class="op-sym">&lt; &lt;= &gt; &gt;=</div><div class="op-desc">Comparison (Int only)</div></div>
+    <div class="op-item"><div class="op-sym">&amp;&amp; ||</div><div class="op-desc">Logical and / or</div></div>
+    <div class="op-item"><div class="op-sym">!</div><div class="op-desc">Logical not</div></div>
+    <div class="op-item"><div class="op-sym">::</div><div class="op-desc">Cons (prepend to list)</div></div>
+    <div class="op-item"><div class="op-sym">++</div><div class="op-desc">String concatenation</div></div>
+  </div>
+
+  <div class="callout callout-tip">
+    <strong>Note</strong> — There is no floating-point type. All numbers are integers.
+    Division (<code>/</code>) is integer division; remainder is <code>mod x y</code>.
+  </div>
+</section>
+
+<!-- ── PATTERN MATCHING ── -->
+<section id="pattern-matching">
+  <h2>Pattern Matching</h2>
+  <p class="section-intro">Pattern matching is the primary way to deconstruct values. Every recursive function in Bounded must match on its recursive parameter.</p>
+
+  <h3>Matching on a list</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">fn</span> safeHead (xs : [<span class="ty">a</span>]) : <span class="ty">Maybe a</span> <span class="op">=</span>
+  <span class="kw">match</span> xs <span class="kw">with</span>
+  | []      <span class="op">=></span> <span class="ctor">Nothing</span>
+  | x :: _  <span class="op">=></span> <span class="ctor">Just</span> x</code></pre>
+
+  <h3>Matching on a custom ADT</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">data</span> <span class="ty">Shape</span> <span class="op">=</span> <span class="ctor">Circle</span> <span class="ty">Int</span> | <span class="ctor">Rect</span> <span class="ty">Int</span> <span class="ty">Int</span>
+
+<span class="kw">fn</span> area (s : <span class="ty">Shape</span>) : <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">match</span> s <span class="kw">with</span>
+  | <span class="ctor">Circle</span> r    <span class="op">=></span> r <span class="op">*</span> r <span class="op">*</span> <span class="num">3</span>     <span class="cmt">-- approximate π≈3</span>
+  | <span class="ctor">Rect</span>   w h  <span class="op">=></span> w <span class="op">*</span> h</code></pre>
+
+  <h3>Wildcard and literal patterns</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">fn</span> classify (n : <span class="ty">Int</span>) : <span class="ty">String</span> <span class="op">=</span>
+  <span class="kw">match</span> n <span class="kw">with</span>
+  | <span class="num">0</span>  <span class="op">=></span> <span class="str">"zero"</span>
+  | <span class="num">1</span>  <span class="op">=></span> <span class="str">"one"</span>
+  | _  <span class="op">=></span> <span class="str">"many"</span>      <span class="cmt">-- _ matches anything</span></code></pre>
+
+  <h3>Matching tuples</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">fn</span> swap (p : (<span class="ty">a</span>, <span class="ty">b</span>)) : (<span class="ty">b</span>, <span class="ty">a</span>) <span class="op">=</span>
+  <span class="kw">match</span> p <span class="kw">with</span>
+  | (x, y) <span class="op">=></span> (y, x)</code></pre>
+
+  <div class="callout callout-tip">
+    <strong>Nesting tip</strong> — The parser uses indentation (column position) to determine
+    which match arm owns an expression. Keep each arm body indented further than the <code>|</code> symbol.
+    Avoid deeply nested <code>match</code>-inside-<code>match</code>; extract a helper function instead.
+  </div>
+</section>
+
+<!-- ── ADT ── -->
+<section id="adt">
+  <h2>Algebraic Data Types</h2>
+
+  <h3>Simple enum</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">data</span> <span class="ty">Direction</span> <span class="op">=</span> <span class="ctor">North</span> | <span class="ctor">South</span> | <span class="ctor">East</span> | <span class="ctor">West</span></code></pre>
+
+  <h3>Carrying data</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">data</span> <span class="ty">Expr</span> <span class="op">=</span>
+    <span class="ctor">Lit</span>  <span class="ty">Int</span>
+  | <span class="ctor">Add</span>  <span class="ty">Expr</span> <span class="ty">Expr</span>
+  | <span class="ctor">Mul</span>  <span class="ty">Expr</span> <span class="ty">Expr</span>
+  | <span class="ctor">Neg</span>  <span class="ty">Expr</span></code></pre>
+
+  <h3>Generic (polymorphic) ADT</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">data</span> <span class="ty">Tree</span> a <span class="op">=</span> <span class="ctor">Leaf</span> | <span class="ctor">Node</span> a (<span class="ty">Tree</span> a) (<span class="ty">Tree</span> a)
+
+<span class="kw">fn</span> depth (t : <span class="ty">Tree</span> a) : <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">match</span> t <span class="kw">with</span>
+  | <span class="ctor">Leaf</span>        <span class="op">=></span> <span class="num">0</span>
+  | <span class="ctor">Node</span> _ l r  <span class="op">=></span> <span class="num">1</span> <span class="op">+</span> max (depth l) (depth r)
+  <span class="cmt">-- l and r come from the match pattern → structurally smaller ✓</span></code></pre>
+
+  <p>Constructor names must start with an uppercase letter. Type parameters are lowercase.</p>
+</section>
+
+<!-- ── RECURSION ── -->
+<section id="recursion">
+  <h2>Structural Recursion</h2>
+  <p class="section-intro">
+    This is Bounded's defining feature. Every recursive call must pass a value that came directly
+    out of a <code>match</code> pattern — not a computed result.
+  </p>
+
+  <div class="compare">
+    <div class="compare-box accepted">
+      <div class="compare-header">✓ Accepted</div>
+      <pre><code><span class="cmt">-- Recurse on the pattern-bound tail</span>
+<span class="kw">fn</span> sum (xs : [<span class="ty">Int</span>]) : <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">match</span> xs <span class="kw">with</span>
+  | []       <span class="op">=></span> <span class="num">0</span>
+  | x :: rest <span class="op">=></span>
+    x <span class="op">+</span> sum rest
+    <span class="cmt">-- rest ← match pattern ✓</span></code></pre>
+    </div>
+    <div class="compare-box rejected">
+      <div class="compare-header">✗ Rejected</div>
+      <pre><code><span class="cmt">-- Arithmetic recursion on n-1</span>
+<span class="kw">fn</span> countdown (n : <span class="ty">Int</span>) : <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">if</span> n <span class="op">==</span> <span class="num">0</span> <span class="kw">then</span> <span class="num">0</span>
+  <span class="kw">else</span> countdown (n <span class="op">-</span> <span class="num">1</span>)
+  <span class="cmt">-- n-1 is computed, not matched ✗</span></code></pre>
+    </div>
+  </div>
+
+  <div class="compare">
+    <div class="compare-box accepted">
+      <div class="compare-header">✓ Accepted — tree recursion</div>
+      <pre><code><span class="kw">fn</span> treeSum (t : <span class="ty">Tree</span> <span class="ty">Int</span>) : <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">match</span> t <span class="kw">with</span>
+  | <span class="ctor">Leaf</span>        <span class="op">=></span> <span class="num">0</span>
+  | <span class="ctor">Node</span> x l r  <span class="op">=></span>
+    x <span class="op">+</span> treeSum l <span class="op">+</span> treeSum r
+    <span class="cmt">-- l, r ← pattern variables ✓</span></code></pre>
+    </div>
+    <div class="compare-box rejected">
+      <div class="compare-header">✗ Rejected — computed subtree</div>
+      <pre><code><span class="kw">fn</span> bad (t : <span class="ty">Tree</span> <span class="ty">Int</span>) : <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">match</span> t <span class="kw">with</span>
+  | <span class="ctor">Leaf</span>        <span class="op">=></span> <span class="num">0</span>
+  | <span class="ctor">Node</span> _ l _  <span class="op">=></span>
+    bad (mirror l)
+    <span class="cmt">-- mirror l is computed, not matched ✗</span></code></pre>
+    </div>
+  </div>
+
+  <h3>The Fuel Pattern</h3>
+  <p>When you need integer-bounded iteration (e.g., simulating a while loop), generate a structural list with <code>replicate</code> and recurse on it:</p>
+  <pre><span class="lang-tag">bounded</span><code><span class="cmt">-- Run at most 1000 iterations structurally</span>
+<span class="kw">fn</span> loopUntil (cond : <span class="ty">Bool</span>) (fuel : [<span class="ty">Int</span>]) : <span class="ty">String</span> <span class="op">=</span>
+  <span class="kw">match</span> fuel <span class="kw">with</span>
+  | []       <span class="op">=></span> <span class="str">"fuel exhausted"</span>
+  | _ :: rest <span class="op">=></span>
+    <span class="kw">if</span> cond <span class="kw">then</span> <span class="str">"done"</span>
+    <span class="kw">else</span> loopUntil (checkAgain ()) rest   <span class="cmt">-- rest ← pattern ✓</span>
+
+<span class="cmt">-- Usage:</span>
+<span class="kw">let</span> _ <span class="op">=</span> loopUntil false (replicate <span class="num">1000</span> <span class="num">0</span>)</code></pre>
+</section>
+
+<!-- ── MUTUAL RECURSION ── -->
+<section id="mutual">
+  <h2>Mutual Recursion</h2>
+  <p class="section-intro">Use <code>fn ... and ...</code> to define functions that call each other. All names are in scope for all bodies.</p>
+
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">data</span> <span class="ty">Nat</span> <span class="op">=</span> <span class="ctor">Zero</span> | <span class="ctor">Succ</span> <span class="ty">Nat</span>
+
+<span class="kw">fn</span> isEven (n : <span class="ty">Nat</span>) : <span class="ty">Bool</span> <span class="op">=</span>
+  <span class="kw">match</span> n <span class="kw">with</span>
+  | <span class="ctor">Zero</span>   <span class="op">=></span> true
+  | <span class="ctor">Succ</span> m <span class="op">=></span> isOdd m
+<span class="kw">and</span> isOdd (n : <span class="ty">Nat</span>) : <span class="ty">Bool</span> <span class="op">=</span>
+  <span class="kw">match</span> n <span class="kw">with</span>
+  | <span class="ctor">Zero</span>   <span class="op">=></span> false
+  | <span class="ctor">Succ</span> m <span class="op">=></span> isEven m</code></pre>
+
+  <p>You can chain as many functions as needed with <code>and</code>. No limit on the number of siblings.</p>
+
+  <div class="callout callout-tip">
+    <strong>Important</strong> — No other declaration can appear between the <code>fn</code> head and its <code>and</code> continuations.
+    A new <code>fn</code>, <code>let</code>, or <code>data</code> at column 1 ends the mutual group.
+  </div>
+</section>
+
+<!-- ── LAMBDAS ── -->
+<section id="lambdas">
+  <h2>Lambd<pre><span class="lang-tag">bounded</span><code><span class="cmt">-- Single parameter</span>
+<span class="kw">let</span> inc <span class="op">=</span> \x <span class="op">=></span> x <span class="op">+</span> <span class="num">1</span>
+
+<span class="cmt">-- Multiple parameters (desugared to nested lambdas)</span>
+<span class="kw">let</span> add <span class="op">=</span> \x y <span class="op">=></span> x <span class="op">+</span> y
+
+<span class="cmt">-- Used inline with higher-order functions</span>
+<span class="kw">let</span> doubled <span class="op">=</span> map (\x <span class="op">=></span> x <span class="op">*</span> <span class="num">2</span>) [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]    <span class="cmt">-- [2, 4, 6]</span></code></pre>
+</section>
+
+<!-- ── TUPLES & LISTS ── -->
+<section id="tuples">
+  <h2>Tuples &amp; Lists</h2>
+
+  <h3>Tuples</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">let</span> pair  : (<span class="ty">Int <span class="ty">String</span>) <span class="op">=</span> (<span class="num">1</span>, <span class="str">"one"</span>)
+<span class="kw">let</span> triple : (<span class="ty">Int</span>, <span class="ty">Int</span>, <span class="ty">Int</span>) <span class="op">=</span> (<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>)
+
+<span class="cmt">-- Extract with fst / snd (pairs only)</span>
+<span class="kw">let</span> n <span class="op">=</span> fst pair    <span class="cmt">-- 1</span>
+<span class="kw">let</span> s <span class="op">=</span> snd pair    <span class="cmt">-- "one"</span>
+
+<span class="cmt">-- Or pattern-match</span>
+<span class="kw">fn</span> addPair (p : (<span class="ty">Int</span>, <span class="ty">Int</span>)) : <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">match</span> p <span class="kw">with</span>
+  | (a, b) <span class="op">=></span> a <span class="op">+</span> b</code></pre>
+
+  <h3>Lists</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">let</span> xs <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]           <span class="cmt">-- literal</span>
+<span class="kw">let</span> ys <span class="op">=</span> <span class="num">0</span> :: xs               <span class="cmt">-- cons: [0, 1, 2, 3]</span>
+<span class="kw">let</span> empty : [<span class="ty">Int</span>] <span class="op">=</span> []
+<span class="kw">let</span> nested <span class="op">=</span> [[<span class="num">1</span>,<span class="num">2</span>], [<span class="num">3</span>,<span class="num">4</span>]]  <span class="cmt">-- [[Int]]</span></code></pre>
+</section>
+
+<!-- ── COMMENTS ── -->
+<section id="comments">
+  <h2>Comments</h2>
+  <pre><span class="lang-tag">bounded</span><code><span class="cmt">-- This is a line comment</span>
+
+<span class="cmt">{- This is a block comment.
+   It can span multiple lines.
+   {- And nests correctly. -}
+-}</span></code></pre>
+</section>
+
+<hr>
+
+<!-- ── BUI>
+<section id="builtins">
+  <h2>Built-in Functions <span class="pill pill-builtin">builtin</span></h2>
+  <p class="section-intro">These are always available without any import.</p>
+
+  <h3>Conversion</h3>
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>intToString</td><td>Int -> String</td><td>Convert integer to its decimal string representation</td></tr>
+      <tr><td>boolToString</td><td>Bool -> String</td><td>Returns <code>"true"</code> or <code>"false"</code></td></tr>
+      <tr><td>stringToInt</td><td>String -> Int</td><td>Parse a decimal string; crashes on invalid input</td></tr>
+    </tbody>
+  </table>
+
+  <h3>I/O</h3>
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>print</td><td>a -> Unit</td><td>Print a value followed by a newline. Works on any type.</td></tr>
+      <tr><td>error</td><td>String -> a</td><td>Abort with an error message. Return type is polymorphic (can be used anywhere).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>List primitives</h3>
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>head</td><td>[a] -> a</td><td>First element; crashes on empty list</td></tr>
+      <tr><td>tail</td><td>[a] -> [a]</td><td>All but the first element; crashes on empty list</td></tr>
+      <tr><td>length</td><td>[a] -> Int</td><td>Number of elements</td></tr>
+      <tr><td>null</td><td>[a] -> Bool</td><td><code>true</code> if the list is empty</td></tr>
+      <tr><td>reverse</td><td>[a] -> [a]</td><td>Reverse a list</td></tr>
+      <tr><td>append</td><td>[a] -> [a] -> [a]</td><td>Concatenate two lists</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Higher-order list primitives</h3>
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>map</td><td>(a -> b) -> [a] -> [b]</td><td>Apply a function to every element</td></tr>
+      <tr><td>filter</td><td>(a -> Bool) -> [a] -> [a]</td><td>Keep elements satisfying a predicate</td></tr>
+      <tr><td>foldl</td><td>(b -> a -> b) -> b -> [a] -> b</td><td>Left fold (strict accumulator)</td></tr>
+      <tr><td>foldr</td><td>(a -> b -> b) -> b -> [a] -> b</td><td>Right fold</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Tuple primitives</h3>
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>fst</td><td>(a, b) -> a</td><td>First component of a pair</td></tr>
+      <tr><td>snd</td><td>(a, b) -> b</td><td>Second component of a pair</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Arithmetic</h3>
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>abs</td><td>Int -> Int</td><td>Absolute value</td></tr>
+      <tr><td>max</td><td>Int -> Int -> Int</td><td>Maximum of two integers</td></tr>
+      <tr><td>min</td><td>Int -> Int -> Int</td><td>Minimum of two integers</td></tr>
+      <tr><td>mod</td><td>Int -> Int -> Int</td><td>Integer modulo (<code>mod x y</code> or <code>x % y</code>)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ── MAYBE ── -->
+<section id="maybe">
+  <h2>Maybe <span class="pill pill-prelude">prelude</span></h2>
+  <p class="section-intro">Represents an optional value. Use it instead of null, exceptions, or sentinel integers.</p>
+
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">da> <span class="ty">Maybe</span> a <span class="op">=</span> <span class="ctor">Nothing</span> | <span class="ctor">Just</span> a</code></pre>
+
+  <h3>Construction</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">fn</span> safeDiv (a : <span class="ty">Int</span>) (b : <span class="ty">Int</span>) : <span class="ty">Maybe</span> <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">if</span> b <span class="op">==</span> <span class="num">0</span> <span class="kw">then</span> <span class="ctor">Nothing</span>
+  <span class="kw">else</span> <span class="ctor">Just</span> (a <span class="op">/</span> b)
+
+<span class="kw">let</span> r1 <span class="op">=</span> safeDiv <span class="num">10</span> <span class="num">2</span>   <span class="cmt">-- Just 5</span>
+<span class="kw">let</span> r2 <span class="op">=</span> safeDiv <span class="num">10</span> <span class="num">0</span>   <span class="cmt">-- Nothing</span></code></pre>
+
+  <h3>Consumption via pattern matching</h3>
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">fn</span> showResult (m : <span class="ty">Maybe</span> <span class="ty">Int</span>) : <span class="ty">String</span> <span class="op">=</span>
+  <span class="kw">match</span> m <span class="kw">with</span>
+  | <span class="ctor">Nothing</span> <span class="op">=></span> <span class="str">"no result"</span>
+  | <span class="ctor">Just</span> n  <span class="op">=></span> <span class="str">"got "</span> <span class="op">++</span> intToString n</code></pre>
+
+  <h3>Maybe functions</h3>
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>fromMaybe</td><td>a -> Maybe a -> a</td><td>Extract value, or use default if <code>Nothing</code></td></tr>
+      <tr><td>mapMaybe</td><td>(a -> b) -> Maybe a -> Maybe b</td><td>Apply a function inside <code>Just</code>, propagate <code>Nothing</code></td></tr>
+      <tr><td>isNothing</td><td>Maybe a -> Bool</td><td>Returns <code>true</code> if <code>Nothing</code></td></tr>
+      <tr><td>isJust</td><td>Maybe a -> Bool</td><td>Returns <code>true</code> if <code>Just _</code></td></tr>
+    </tbody>
+  </table>
+
+  <pre><span class="lang-tag">bounded</span><code><span class="cmt">-- fromMaybe: provide a fallback</span>
+<span class="kw">let</span> n <span class="op">=</span> fromMaybe <span class="num">0</span> (safeDiv <span class="num">10</span> <span class="num">0</span>)   <span class="cmt">-- 0</span>
+<span class="kw">let</span> m <span class="op">=</span> fromMaybe <span class="num">0</span> (safeDiv <span class="num">10</span> <span class="num">2</span>)   <span class="cmt">-- 5</span>
+
+<span class="cmt">-- mapMaybe: transform the value inside</span>
+<span class="kw">let</span> doubled <span class="op">=</span> mapMaybe (\x <span class="op">=></span> x <span class="op">*</span> <span class="num">2</span>) (<span class="ctor">Just</span> <span class="num">5</span>)   <span class="cmt">-- Just 10</span></code></pre>
+</section>
+
+<!-- ── ER ── -->
+<section id="either">
+  <h2>Either <span class="pill pill-prelude">prelude</span></h2>
+  <p class="section-intro">Represents a value that is one of two types. Commonly used for error handling: <code>Left</code> holds an error, <code>Right</code> holds a success value.</p>
+
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">data</span> <span class="ty">Either</span> a b <span class="op">=</span> <span class="ctor">Left</span> a | <span class="ctor">Right</span> b</code></pre>
+
+ e><span class="lang-tag">bounded</span><code><span class="kw">fn</span> safeSqrt (n : <span class="ty">Int</span>) : <span class="ty">Either</span> <span class="ty">String</span> <span class="ty">Int</span> <span class="op">=</span>
+  <span class="kw">if</span> n <span class="op">&lt;</span> <span class="num">0</span> <span class="kw">then</span> <span class="ctor">Left</span> <span class="str">"negative input"</span>
+  <span class="kw">else</span> <span class="ctor">Right</span> n   <span class="cmt">-- simplified; no real sqrt</span>
+
+<span class="kw">fn</span> handleResult (e : <span class="ty">Either</span> <span class="ty">String</span> <span class="ty">Int</span>) : <span class="ty">String</span> <span class="op">=</span>
+  <span class="kw">match</span> e <span class="kw">with</span>
+  | <span class="ctor">Left</span>  err <span class="op">=></span> <span class="str">"Error: "</span> <span class="op">++</span> err
+  | <span class="ctor">Right</span> n   <span class="op">=></span> <span class="str">"Result: "</span> <span class="op">++</span> intToString n</code></pre>
+
+  <h3>Either functions</h3>
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>fromLeft</td><td>a -> Either a b -> a</td><td>Extract Left value, or use default</td></tr>
+      <tr><td>fromRight</td><td>b -> Either a b -> b</td><td>Extract Right value, or use default</td></tr>
+      <tr><td>isLeft</td><td>Either a b -> Bool</td><td>Returns <code>true</code> if <code>Left _</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ── LIST FUNCTIONS ── -->
+<section id="list-fns">
+  <h2>List Functions <span class="pill pill-prelude">prelude</span></h2>
+
+  <h3>Aggregation</h3>
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>sum</td><td>[Int] -> Int</td><td>Sum of all elements</td></tr>
+      <tr><td>product</td><td>[Int] -> Int</td><td>Product of all elements</td></tr>
+      maximum</td><td>[Int] -> Int</td><td>Maximum element; returns 0 on empty</td></tr>
+      <tr><td>minimum</td><td>[Int] -> Int</td><td>Minimum element; returns 0 on empty</td></tr>
+      <tr><td>any</td><td>(a -> Bool) -> [a] -> Bool</td><td>True if any element satisfies the predicate</td></tr>
+      <tr><td>all</td><td>(a -> Bool) -> [a] -> Bool</td><td>True if all elements satisfy the predicate</td></tr>
+      <tr><td>elem</td><td>Int -> [Int] -> Bool</td><td>True if the integer is in the list</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Slicing &amp; Zipping</h3>
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>take</td><td>Int -> [a] -> [a]</td><td>First n elements</td></tr>
+      <tr><td>drop</td><td>Int -> [a] -> [a]</td><td>All but the first n elements</td></tr>
+      <tr><td>zip</td><td>[a] -> [b] -> [(a,b)]</td><td>Pair up elements; stops at shorter list</td></tr>
+      <tr><td>unzip</td><td>[(a,b)] -> ([a],[b])</td><td>Split a list of pairs into two lists</td></tr>
+      <tr><td>nth</td><td>Int -> [a] -> Maybe a</td><td>Element at zero-based index; <code>Nothing</code> if out of bounds</td></tr>
+      <tr><td>last</td><td>[a] -> Maybe a</td><td>Last element; <code>Nothing</code> if empty</td></tr>
+      <tr><td>init</td><td>[a] -> [a]</td><td>All but the last element; empty if input is empty</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Construction</h3>
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>replicate</td><td>Int -> a -> [a]</td><td>List of n copies of x</td></tr>
+      <tr><td>concat</td><td>[[a]] -> [a]</td><td>Flatten a list of lists</td></tr>
+      <tr><td>concatMap</td><td>(a -> [b]) -> [a] -> [b]</td><td>Map then flatten</td></tr>
+      <tr><td>intersperse</td><td>a -> [a] -> [a]</td><td>Insert separator between elements</td></tr>
+    </tbody>
+  </table>
+
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">let</span> _ <span class="op">=</span> print (take <span class="num">3</span> [<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>])  <span class="cmt">-- [10, 20, 30]</span>
+<span class="kw">let</span> _ <span class="op">=</span> print (zip [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>] [<span class="str">"a"</span>,<span class="str">"b"</span>,<span class="str">"c"</span>])  <span class="cmt">-- [(1,a),(2,b),(3,c)]</span>
+<span class="kw">let</span> _ <span class="op">=</span> print (sum (filter even [<span class="num">1</span>..<span class="num">10</span>]))    <span class="cmt">-- sum of evens = 30</span>
+<span class="kw">let</span> _ <span class="op">=</span> print (nth <span class="num">2</span> [<span class="str">"a"</span>,<span class="str">"b"</span>,<span class="str">"c"</span>])          <span class="cmt">-- Just "c"</span></code></pre>
+</section>
+
+<!-- ── STRING FUNCTIONS ── -->
+<section id="string-fns>String Functions <span class="pill pill-prelude">prelude</span></h2>
+
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>repeatStr</td><td>Int -> String -> String</td><td>Repeat a string n times</td></tr>
+      <tr><td>showList</td><td>[Int] -> String</td><td>Format an int list as <code>[1, 2, 3, ]</code></td></tr>
+      <tr><td>++</td><td>String -> String -> String</td><td>Concatenate two strings (operator)</td></tr>
+      <tr><td>intToString</td><td>Int -> String</td><td>Number to string</td></tr>
+      <tr><td>boolToString</td><td>Bool -> String</td><td><code>"true"</code> / <code>"false"</code></td></tr>
+      <tr><td>stringToInt</td><td>String -> Int</td><td>Parse decimal string</td></tr>
+    </tbody>
+  </table>
+
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">let</span> _ <span class="op">=</span> print (repeatStr <span class="num">3</span> <span class="str">"ab"</span>)         <span class="cmt">-- "ababab"</span>
+<span class="kw">let</span> _ <span class="op">=</span> print (intToString <span class="num">42</span> <span class="op">++</span> <span class="str">" things"</span>) <span class="cmt">-- "42 things"</span></code></pre>
+</section>
+
+<!-- ── MATH FUNCTIONS ── -->
+<section id="math-fns">
+  <h2>Math Functions <span class="pill pill-prelude">prelude</span></h2>
+
+  <table class="sig-table">
+    <thead><tr><th>Function</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><tdd><td>Int -> Bool</td><td>True if divisible by 2</td></tr>
+      <tr><td>odd</td><td>Int -> Bool</td><td>True if not divisible by 2</td></tr>
+      <tr><td>gcd</td><td>Int -> Int -> Int</td><td>Greatest common divisor</td></tr>
+      <tr><td>lcm</td><td>Int -> Int -> Int</td><td>Least common multiple</td></tr>
+      <tr><td>pow</td><td>Int -> Int -> Int</td><td><code>pow base exp</code> — integer exponentiation</td></tr>
+      <tr><td>factorial</td><td>Int -> Int</td><td>n! (returns 1 for n ≤ 0)</td></t   </tbody>
+  </table>
+
+  <pre><span class="lang-tag">bounded</span><code><span class="kw">let</span> _ <span class="op">=</span> print (gcd <span class="num">48</span> <span class="num">18</span>)      <span class="cmt">-- 6</span>
+<span class="kw">let</span> _ <span class="op">=</span> print (pow <span class="num">2</span> <span class="num">10</span>)       <span class="cmt">-- 1024</span>
+<span class="kw">let</span> _ <span class="op">=</span> print (factorial <span class="num">5</span>)    <span class="cmt">-- 120</span>
+<span class="kw">let</span> _ <span class="op">=</span> print (filter even [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>])  <span class="cmt">-- [2, 4, 6]</span></code></pre>
+</section>
+
+<hr>
+
+<!-- ── HIGHER-ORDER ── -->
+<section id="higher-order">
+  <h2>Higher-Order Functions</h2>
+  <p class="section-intro">Functions are first-class values. Pass them as arguments, hem, store them in let bindings.</p>
+
+  <pre><span class="lang-tag">bounded</span><code><span class="cmt">-- apply twice</span>
+<span class="kw">fn</span> twice (f : a <span class="op">-></span> a) (x : a) : a <span class="op">=</span> f (f x)
+
+<span class="kw">let</span> _ <span class="op">=</span> print (twice (\n <span class="op">=></span> n <span class="op">*</span> <span class="num">2</span>) <span class="num">3</span>)   <span class="cmt">-- 12</span>
+
+<span class="cmt">-- Pipeline with foldl</span>
+<span class="kw">let</span> sumSquares <span class="op">=</span> foldl (\acc x <span class="op">=></span> acc <span class="op">+</span> x <span class="op">*</span> x) <span class="num">0</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>]   <span class="cmt">-- 30</span>
+
+<span class="cmt">-- Return a function</span>
+<span class="kw">fn</span> adder (n : <span class="ty">Int</span>) : <span class="ty">Int</span> <span class="op">-></span> <span class="ty">Int</span> <span class="op">=</span> \x <span class="op">=></span> x <span class="op">+</span> n
+<span class="kw">let</span> add10 <span class="op">=</span> adder <span class="num">10</span>
+<span class="kw">let</span> _ <span class="op">=</span> print (add10 <span class="num">5</span>)   <span class="cmt">-- 15</span></code></pre>
+
+  <div class="callout callout-tip">
+    <strong>Termination note</strong> — When passing a recursive function to <code>map</code> or <code>filter</code>,
+    the tmination checker cannot verify that elements passed through a closure are structurally smaller.
+    Write an explicit recursive helper function instead of using a lambda.
+  </div>
+
+  <pre><span class="lang-tag">bounded</span><code><span class="cmt">-- WRONG: termination checker rejects this</span>
+<span class="cmt">-- fn showAll (ts : [Tree]) = map (\t => show t) ts</span>
+
+<span class="cmt">-- RIGHT: explicit structural recursion on the list</span>
+<span class="kw">fn</span> showAll (ts : [<span class="ty">Tree</span> <span class="ty">Int</span>]) : [<span class="ty">String</span>] <span class="op">=</span>
+  <span class="kw">match</span> ts <span class="kw">with</span>
+  | []       <span class="op">=></span> []
+  | t :: rest <span class="op">=></span> showTree t :: showAll rest</code></pre>
+</section>
+
+<!-- ── POLYMORPHISM ── -->
+<section id="polymorphism">
+  <h2>Polymorphism</h2>
+  <p class="section-intro">
+    Bounded uses Hindley-Milner (HM) type inference — the same system as Standard ML and H  Type variables are inferred automatically; you rarely need to write them explicitly.
+  </p>
+
+  <pre><span class="lang-tag">bounded</span><code><span class="cmt">-- Polymorphic identity: works for any type</span>
+<span class="kw">fn</span> identity (x : a) : a <span class="op">=</span> x
+
+<span class="kw">let</span> _ <span class="op">=</span> print (identity <span class="num">42</span>)        <span class="cmt">-- 42</span>
+<span class="kw">let</span> _ <span class="op">=</span> print (identity <span class="str">"hello"</span>)   <span class="cmt">-- "hello"</span>
+
+<span class="cmt">-- Polymorphic list reversal</span>
+<span class="kw">fn</span> rev (xs : [a]) : [a] <span class="op">=</span>
+  <span class="kw">match</span> xs <span class="kw">with</span>
+  | []       <span class="op">=></span> []
+  | x :: rest <span class="op">=></span> append (rev rest) [x]</code></pre>
+
+  <div class="callout callout-tip">
+    <strong>Rank-2 limit</strong> — HM inference does not support rank-2 polymorphism.
+    Expressis like <code>double double</code> (where <code>double : (a -> a) -> a -> a</code>)
+    require a monomorphic wrapper: <code>fn quad f x = double (double f) x</code>.
+  </div>
+</section>
+
+<!-- ── FUEL PATTERN ── -->
+<section id="fuel">
+  <h2>The Fuel Pattern</h2>
+  <p class="section-intro">
+    When you need to simulate iteration that is bounded by an integer (not a data structure),
+    use a <em>fuel list</em>: create a list of the right length with <code>replicate</code>,
+    then recurse structurat.
+  </p>
+
+  <pre><span class="lang-tag">bounded</span><code><span class="cmt">-- Simulate: while cond do body  (max 10000 iterations)</span>
+<span class="kw">fn</span> whileLoop
+    (cond : state <span class="op">-></span> <span class="ty">Bool</span>)
+    (step : state <span class="op">-></span> state)
+    (s    : state)
+    (fuel : [<span class="ty">Int</span>]) : state <span class="op">=</span>
+  <span class="kw">match</span> fuel <span class="kw">with</span>
+  | []       <span class="op">=></span> s
+  | _ :: rest <span class="op">=></span>
+    <span class="kw">if</span> cond s <span class="kw">then</span> whileLoop cond step (step s) rest
+    <span class="kw">else</span> s
+
+<span class="cmt">-- Use it: compute 10!</span>
+<span class="kw">data</span> <span class="ty">FactState</span> <span class="op">=</span> <span class="ctor">FS</span> <span class="ty">Int</span> <span class="ty">Int</span>   <span class="cmt">-- (n, acc)</span>
+
+<span class="kw">let</span> result <span class="op">=</span>
+  whileLoop
+    (\s <span class="op">=></span> <span class="kw">match</span> s <span class="kw">with</span> | <span class="ctor">FS</span> n _ <span class="op">=></span> n <span class="op">&gt;</span> <span class="num">0</span>)
+    (\s <span class="op">=></span> <span class="kw">match</span> s <span class="kw">with</span> | <span class="ctor">FS</span> n acc <span class="op">=></span> <span class="ctor">FS</span> (n<span class="op">-</span><span class="num">1</span>) (acc<span class="op">*</span>n))
+    (<span class="ctor">FS</span> <span class="num">10</span> <span class="num">1</span>)
+    (replicate <span class="num">100</span> <span class="num">0</span>)</code></pre>
+
+  <p>The fuel list is structural fuel. Each iteration consumes one element from <code>_ :: rest</code>,
+  giving the termination checker the evidence it needs.</p>
+</section>
+
+<!-- ── ERRORS ── -->
+<section id="errors">
+  <h2>Errors</h2>
+
+  <pre><span class="lang-tag">bounded</span><code><span class="cmt">-- Runtime abort with a message</span>
+<ss="kw">fn</span> fromJust (m : <span class="ty">Maybe</span> a) : a <span class="op">=</span>
+  <span class="kw">match</span> m <span class="kw">with</span>
+  | <span class="ctor">Just</span> x  <span class="op">=></span> x
+  | <span class="ctor">Nothing</span> <span class="op">=></span> error <span class="str">"fromJust: Nothing"</span></code></pre>
+
+  <p><code>error : String -> a</code> — its return type is polymorphic so it can appear in any position without a type error. It always aborts at runtime.<>
+</section>
+
+<!-- ── TERMINATION CHECKER ── -->
+<section id="checker">
+  <h2>Termination Checker</h2>
+  <p class="section-intro">
+    The checker runs after type inference. It enforces the structural descent rule on every recursive function.
+    Understanding its exact behavior helps you write correct Bounded programs.
+  </p>
+
+  <h4>What the checker tracks</h4>
+  <p>
+    When a recursive function enters a <code>match</code> arm, the checker adds all
+    pattern-bound variables to a <em>smaller set<recursive call is accepted iff
+    at least one of its arguments is in the smaller set.
+  </p>
+
+  <h4>Common patterns that are accepted</h4>
+  <pre><span class="lang-tag">bounded</span><code><span class="cmt">-- 1. Direct tail recursion on list element</span>
+<span class="kw">fn</span> f (xs : [a]) = <span class="kw">match</span> xs <span class="kw">with</span> | _ :: rest <span class="op">=></span> f rest     <span class="cmt">-- ✓ rest</span>
+
+<span class="cmt">-- 2. Tree recursion on both subtrees</spa
+<span class="kw">fn</span> g (t : <span class="ty">Tree</span> a) = <span class="kw">match</span> t <span class="kw">with</span> | <span class="ctor">Node</span> _ l r <span class="op">=></span> g l, g r  <span class="cmt">-- ✓ l, r</span>
+
+<span class="cmt">-- 3. Accumulator as non-recursive arg; list as structural arg</span>
+<span class="kw">fn</span> h acc (xs : [a]) = <span class="kw">match</span> xs <span class="kw">with</span> | _ :: rest <span class="op">=></span> h (f acc) rest  <span class="cmt"- ✓ rest</span>
+
+<span class="cmt">-- 4. Nested match still structural</span>
+<span class="kw">fn</span> k (xs : [a]) (ys : [b]) <span class="op">=</span>
+  <span class="kw">match</span> xs <span class="kw">with</span>
+  | _ :: xr <span class="op">=></span> <span class="kw">match</span> ys <span class="kw">with</span> | _ :: yr <span class="op">=></span> k xr yr  <span class="cmt">-- ✓ xr is from pattern</span></code></pre>
+
+  <h4>Common patterns that are rejected</h4>
+  <pre><span class="lang-tag">boun/span><code><span class="cmt">-- ✗ Arithmetic descent</span>
+<span class="kw">fn</span> bad1 n <span class="op">=</span> bad1 (n <span class="op">-</span> <span class="num">1</span>)
+
+<span class="cmt">-- ✗ Computed subterm (even if it IS smaller)</span>
+<span class="kw">fn</span> bad2 t <span class="op">=</span> <span class="kw">match</span> t <span class="kw">with</span> | <span class="ctor">Node</span> _ l _ <span class="op">=></span> bad2 (mirror l)
+
+<span class="cmt">-- ✗ Function call on matchedble</span>
+<span class="kw">fn</span> bad3 (xs : [a]) <span class="op">=</span> <span class="kw">match</span> xs <span class="kw">with</span> | _ :: rest <span class="op">=></span> bad3 (tail rest)
+
+<span class="cmt">-- ✗ Map lambda (checker can't see inside the closure)</span>
+<span class="kw">fn</span> bad4 (ts : [<span class="ty">Tree</span> a]) <span class="op">=</span> map (\t <span class="op">=></span> bad4_one t) ts   <span class="cmt">-- use explicit fn instead</span></code></pre>
+
+  <div class="clout callout-reject">
+    <strong>Error message</strong> — When the checker rejects a call you get:
+    <code>[Termination Error] file.bnd: Line N, col C: Non-structural recursion in 'f': recursive call argument(s) [x] are not structurally smaller than the matched input. Hint: recursive calls must be on variables extracted from a 'match' pattern, not on computed values like '(n - 1)'.</code>
+  </div>
+
+  <h4>Bypass flags (for debugging only)</h4>
+  <p>Run with <code>--no-termination</code> to skip the checentirely. This is useful while prototyping, but finished programs must pass without the flag.</p>
+</section>
+
+</main>
+
+<script>
+  // Highlight active nav link based on scroll position
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a[href^="#"]');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const link = document.querySelector(`nav a[href="#${e.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
